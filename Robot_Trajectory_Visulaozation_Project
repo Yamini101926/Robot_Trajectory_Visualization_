@@ -1,0 +1,159 @@
+
+# ADVANCED ASSIGNMENT - ROBOT TRAJECTORY VISUALIZATION
+
+# Import required libraries
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.interpolate import make_interp_spline
+
+# STEP 1: Define robot movement waypoints
+waypoints = np.array([
+    [0,0],[3,3],[10,3],[15,3],[20,10],[27,20],
+    [45,20],[55,17],[65,14],[68,15],[68,24],
+    [71,26],[75,23],[85,16],[95,12],[100,10],
+    [102,20],[102,40],[102,50],[100,51],[97,49],
+    [95,45],[95,35],[98,25],[100,10],[90,7],
+    [80,7],[73,7],[70,4],[70,-5],[68,-7],
+    [65,-7],[60,-3],[55,3],[50,10]
+])
+
+# STEP 2: Generate 300 smooth coordinate points
+# Calculate distance between consecutive waypoints
+d = np.r_[0, np.cumsum(
+    np.linalg.norm(np.diff(waypoints, axis=0), axis=1)
+)]
+
+# Generate smooth X and Y coordinates
+t = np.linspace(0, d[-1], 300)
+x = make_interp_spline(d, waypoints[:,0])(t)
+y = make_interp_spline(d, waypoints[:,1])(t)
+
+# STEP 3: Calculate total distance travelled
+dx = np.diff(x)
+dy = np.diff(y)
+total = np.sum(np.hypot(dx, dy))
+
+# STEP 4: Display robot position information
+print("="*40)
+print("    ROBOT TRAJECTORY ANALYSIS")
+print("="*40)
+
+print("Coordinate Points:", len(x))
+print("Starting Position:", (round(x[0],2), round(y[0],2)))
+print("Ending Position:", (round(x[-1],2), round(y[-1],2)))
+print("Current Position:", (round(x[-1],2), round(y[-1],2)))
+print("Maximum X:", round(max(x),2))
+print("Minimum X:", round(min(x),2))
+print("Maximum Y:", round(max(y),2))
+print("Minimum Y:", round(min(y),2))
+print("Total Distance:", round(total,2), "meters")
+
+print("="*40)
+
+# STEP 5: Define professional graph colours
+navy = "#142B4A"
+teal = "#00A6A6"
+green = "#27AE60"
+coral = "#E76F51"
+gold = "#F4B942"
+
+# STEP 6: Create the trajectory graph
+fig, ax = plt.subplots(figsize=(16,9))
+
+fig.patch.set_facecolor("#F4F7FB")
+ax.set_facecolor("white")
+
+# STEP 7: Plot the complete robot movement path
+ax.plot(x, y, color=teal, linewidth=2.5, zorder=2)
+
+# Display coordinate points
+ax.scatter(x, y, s=35, facecolors="white",
+           edgecolors=navy, zorder=3)
+
+# STEP 8: Mark starting, ending and current positions
+ax.scatter(x[0], y[0], s=180, color=green,
+           edgecolors="white", label="Start Position", zorder=5)
+
+ax.scatter(x[-1], y[-1], s=180, color=coral,
+           marker="X", edgecolors="white",
+           label="End Position", zorder=5)
+
+ax.scatter(x[-1], y[-1], s=250, color=gold,
+           marker="*", edgecolors=navy,
+           label="Current Position", zorder=6)
+
+# STEP 9: Display robot movement direction arrows
+for i in range(0, len(x)-1, 20):
+    ax.annotate(
+        "",
+        (x[i+1], y[i+1]),
+        (x[i], y[i]),
+        arrowprops=dict(
+            arrowstyle="-|>",
+            color=navy,
+            lw=1.5
+        )
+    )
+
+# STEP 10: Draw laboratory obstacles
+ax.plot([20,30], [0,20], color="#64748B",
+        linewidth=5, label="Obstacles")
+
+ax.plot([70,70], [-7,25], color="#64748B",
+        linewidth=5)
+
+# STEP 11: Add laboratory location labels
+locations = {
+    "mail": (-5,10),
+    "storage": (102,51),
+    "o103": (50,10),
+    "o09": (102,10)
+}
+
+for name, position in locations.items():
+    ax.annotate(
+        name,
+        position,
+        fontsize=13,
+        fontweight="bold",
+        color=navy
+    )
+
+# STEP 12: Set graph title, labels and limits
+ax.set(
+    title="AUTONOMOUS ROBOT TRAJECTORY",
+    xlabel="X Position (meters)",
+    ylabel="Y Position (meters)",
+    xlim=(-20,120),
+    ylim=(-10,60),
+    xticks=np.arange(-20,121,20),
+    yticks=np.arange(-10,61,10)
+)
+
+# Format graph title
+ax.title.set_fontsize(20)
+ax.title.set_color(navy)
+ax.title.set_fontweight("bold")
+
+# Format axis labels
+ax.xaxis.label.set_color(navy)
+ax.yaxis.label.set_color(navy)
+
+# Display coordinate grid
+ax.grid(True, color="#DCE4EF",
+        linestyle="--", alpha=0.8)
+
+# STEP 13: Display graph legend
+ax.legend(
+    loc="upper left",
+    facecolor="white",
+    edgecolor="#CBD5E1"
+)
+
+# Remove unnecessary graph borders
+ax.spines["top"].set_visible(False)
+ax.spines["right"].set_visible(False)
+
+# Display final robot trajectory graph
+plt.tight_layout()
+plt.show()
